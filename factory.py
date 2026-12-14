@@ -19,3 +19,24 @@ if not dest.exists():
 with zipfile.ZipFile(dest) as z:
     assert z.testzip() is None
 print(dest)
+
+# Publish metadata only; never expose a checkout or imply a sale.
+import json
+catalog = []
+categories = ["학습","업무","생활"]
+descriptions = ["과목별 학습 목표와 복습 기록","업무 우선순위와 마감 관리","매일의 습관과 실천 기록"]
+colors = [("#e5d7ff","#a59bea"),("#b9e9df","#78c5ad"),("#ffe1d1","#efacaa")]
+for archive in sorted(root.glob("*.zip"), reverse=True):
+    try:
+        date = datetime.date.fromisoformat(archive.stem)
+        with zipfile.ZipFile(archive) as z:
+            if z.testzip() is not None:
+                continue
+            name = z.read("사용법.txt").decode("utf-8").splitlines()[0]
+        idx = date.toordinal() % 3
+        if any(p["t"] == name for p in catalog):
+            continue
+        catalog.append(dict(t=name,c=categories[idx],d=descriptions[idx],a=colors[idx][0],b=colors[idx][1],date=str(date)))
+    except (ValueError, OSError, KeyError, zipfile.BadZipFile):
+        continue
+pathlib.Path("catalog.json").write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
