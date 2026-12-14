@@ -1,9 +1,19 @@
-import sys, random, subprocess, math
+import sys, random, subprocess, math, json, os
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 W,H=540,960
-F='/usr/share/fonts/truetype/nanum/NanumSquareRoundB.ttf'
-S=[(6,'달에서 점프하면','얼마나 높이 올라갈까?','달에서 점프하면 얼마나 높이 올라갈 수 있을까요?'),(7,'지구에서','30 cm','지구에서 30cm 높이로 뛰는 상황을 생각해 봐요.'),(8,'달의 표면 중력','약 1/6','달의 표면 중력은 지구의 약 6분의 1이에요.'),(8,'같은 수직 이륙 속도라면','약 1.8 m','같은 속도로 위로 뛰어오르면 이론상 약 1.8m 높이까지 올라갈 수 있어요.'),(8,'실제 점프는 다를 수 있어요','우주복 · 몸의 움직임','실제로는 우주복과 몸의 움직임에 따라 높이가 달라져요.'),(5,'중력이 달라지면','점프도 달라져요!','공기 저항을 무시한 이론적 비교예요. 출처: NASA · ESA')]
+F=os.environ.get('VIDEO_FACTORY_FONT','/usr/share/fonts/truetype/nanum/NanumSquareRoundB.ttf')
+def load_scenes(path):
+    data=json.loads(Path(path).read_text(encoding='utf-8'))
+    if data.get('publication_enabled') is not False:
+        raise ValueError('Publication must remain disabled')
+    scenes=data['scenes']
+    if len(scenes)!=6 or any(type(s['seconds']) is not int or s['seconds']<=0 or not all(isinstance(s[k],str) and s[k].strip() for k in ('heading','highlight','text')) for s in scenes):
+        raise ValueError('Invalid pilot scenes')
+    if not 30<=sum(s['seconds'] for s in scenes)<=60:
+        raise ValueError('Invalid duration')
+    return [(s['seconds'],s['heading'],s['highlight'],s['text']) for s in scenes]
+S=load_scenes(Path(__file__).with_name('moon_pilot.json'))
 fonts={n:ImageFont.truetype(F,n) for n in (20,25,28,34,45,56)}
 def text(d,y,s,n,c):
     assert fonts[n].getlength(s)<520,s
