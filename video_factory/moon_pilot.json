@@ -1,0 +1,54 @@
+{
+  "sources": [
+    {
+      "organization": "NASA",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "earth_g": 9.8,
+      "moon_g": 1.62
+    },
+    {
+      "organization": "ESA",
+      "url": "https://www.esa.int/media/moon-facts-gravity",
+      "claim": "Moon gravity approximately one sixth of Earth"
+    }
+  ],
+  "calculation": {
+    "earth_jump_m": 0.3,
+    "moon_jump_m": 1.8148148148148147,
+    "assumptions": "Equal vertical takeoff speed; neglect air resistance; center of mass rise, not actual astronaut performance"
+  },
+  "scenes": [
+    {
+      "seconds": 6,
+      "text": "달에서 점프하면 얼마나 높이 올라갈 수 있을까요?"
+    },
+    {
+      "seconds": 7,
+      "text": "지구에서 삼십 센티미터를 뛰는 상황을 생각해 봐요."
+    },
+    {
+      "seconds": 8,
+      "text": "달의 표면 중력은 지구의 약 육분의 일이에요."
+    },
+    {
+      "seconds": 8,
+      "text": "같은 속도로 위로 뛰어오른다면 약 일 점 팔 미터까지 올라갈 수 있어요."
+    },
+    {
+      "seconds": 8,
+      "text": "하지만 실제로는 우주복과 몸의 움직임에 따라 높이가 달라져요."
+    },
+    {
+      "seconds": 5,
+      "text": "중력이 달라지면 점프도 달라진답니다!"
+    }
+  ],
+  "status": "source_reviewed_draft",
+  "pending": [
+    "Korean narration audio",
+    "subtitle timing and transcription",
+    "render",
+    "visual review"
+  ],
+  "publication_enabled": false
+}
