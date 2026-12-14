@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "style": "premium cute 2.5D layered illustration, parallax, character animation",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "duration_seconds": [
+    30,
+    60
+  ],
+  "budget_krw": 0,
+  "publication_enabled": false,
+  "required_checks": [
+    "independent source review",
+    "claim accuracy",
+    "Korean spelling",
+    "narration transcript comparison",
+    "subtitle timing",
+    "subtitle clipping",
+    "visual quality",
+    "asset license"
+  ],
+  "music": "optional licensed YouTube Audio Library; attribution when required",
+  "pilot": {
+    "topic": "달에서는 얼마나 높이 점프할 수 있을까?",
+    "status": "research_required"
+  },
+  "fail_closed": true
+}
