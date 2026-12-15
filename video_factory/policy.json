@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "style": "Clean, cute, reusable 2.5D illustrations; motion only where useful for understanding",
   "resolution": [
     1080,
@@ -29,7 +29,7 @@
   "music": "optional licensed YouTube Audio Library; attribution when required",
   "pilot": {
     "topic": "달에서는 얼마나 높이 점프할 수 있을까?",
-    "status": "silent_preview_rendered_audio_and_final_review_pending",
+    "status": "audio_ci_passed_final_playback_and_secure_recovery_pending",
     "source_review": {
       "date": "2026-12-15",
       "sources": [
@@ -37,7 +37,15 @@
         "https://www.esa.int/media/moon-facts-gravity"
       ],
       "finding": "Earth 9.80 and Moon 1.62 m/s²; ESA independently confirms approximately one sixth. Equal vertical launch speed and negligible drag imply 0.3*9.8/1.62=1.8148 m; not measured astronaut performance."
-    }
+    },
+    "ci_review": {
+      "run_id": 49479574609,
+      "artifact_id": 16850511590,
+      "final_playback_verified": false,
+      "publication_verified": false
+    },
+    "priority": "short_first",
+    "secure_transfer": "Never publish plaintext candidate or key in public repository; require recoverable private transfer before publication"
   },
   "fail_closed": true,
   "priority": [
