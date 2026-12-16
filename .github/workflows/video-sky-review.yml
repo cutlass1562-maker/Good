@@ -1,0 +1,74 @@
+name: Video factory sky episode renderer test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/video-sky-review.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free local synthesis dependencies
+        run: |
+          python -m pip install 'supertonic==1.3.1' pillow faster-whisper
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-nanum
+      - name: Test Korean narration and complete pilot without publication
+        working-directory: video_factory
+        env:
+          VIDEO_FACTORY_FONT: /usr/share/fonts/truetype/nanum/NanumGothicBold.ttf
+        run: |
+          python - <<'PY'
+          import json, pathlib, tempfile, time
+          from supertonic import TTS
+          from narrate import generate
+          from audio import assemble
+          from mux import mux
+          from verify import verify
+          from render_sky import render_sky as render
+          policy=json.loads(pathlib.Path('policy.json').read_text())
+          pilot=json.loads(pathlib.Path('sky_short.json').read_text())
+          assert policy['budget_krw']==0 and policy['publication_enabled'] is False and pilot['publication_enabled'] is False
+          start=time.monotonic()
+          model=TTS(auto_download=True)
+          style=model.get_voice_style(voice_name='F1')
+          def synth(text,path):
+              wav,_=model.synthesize(text,voice_style=style,lang='ko',speed=1.10)
+              model.save_audio(wav,str(path))
+          with tempfile.TemporaryDirectory() as folder:
+              p=pathlib.Path(folder)
+              generate(pilot['scenes'],p/'voices',synth)
+              assemble(pilot['scenes'],p/'voices',p/'narration.wav')
+              render(p/'silent.mp4')
+              duration=sum(s['seconds'] for s in pilot['scenes'])
+              mux(p/'silent.mp4',p/'narration.wav',p/'candidate.mp4',expected=duration)
+              result=verify(p/'candidate.mp4',expected=duration)
+              result['elapsed_seconds']=round(time.monotonic()-start,2)
+              result['transcript_verified']=False
+              print(json.dumps(result,ensure_ascii=False,indent=2))
+              assert result['technical_pass']
+              import subprocess, os
+              from faster_whisper import WhisperModel
+              asr=WhisperModel('small',device='cpu',compute_type='int8')
+              for i,scene in enumerate(pilot['scenes'],1):
+                  segments,_=asr.transcribe(str(p/'voices'/f'{i:02d}.wav'),language='ko',beam_size=5,vad_filter=False,condition_on_previous_text=False)
+                  print(json.dumps({'scene':i,'expected':scene['text'],'recognized':''.join(s.text for s in segments)},ensure_ascii=False))
+              cert=pathlib.Path(os.environ['RUNNER_TEMP'])/'pilot-recipient.pem'
+              cert.write_text("-----BEGIN CERTIFICATE-----\nMIIDFzCCAf+gAwIBAgIUHROStyOuSerD7XU3Txi5TiH0GS4wDQYJKoZIhvcNAQEL\nBQAwGzEZMBcGA1UEAwwQU2t5IHNob3J0IHJldmlldzAeFw0yNjEyMTYwMzAzNDda\nFw0yNjEyMTkwMzAzNDdaMBsxGTAXBgNVBAMMEFNreSBzaG9ydCByZXZpZXcwggEi\nMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC6JRZfvyICBv9pdEmAbz2n3ZtS\neN1UYE/Tr9aweEa8H54DSEmqdni3be3x7b12aiwOh1KcUH5kZaRO8AM2GjUc/MKh\nF1lnhFrXWmVyTjcZwYYvb7fftTPs/qxzQB6QBlVgZh3+d7cGZnIo4tN96KcHF5Rn\nsBAnCbym+AvMQ8WMWhpsrFjJfPZVVA6bvqXD/WJgdGW0Qk95Nu6yI3DzQ3/sGWcC\nT9o1xDmQGKRS8kLooP7QDwRFJQO96sjKnpLXohGDIMuqe23HQpsxbU208Az1Ij47\nH4pKQ8Lk9Cv6R9kDCxouF0jWZLRx7SjyZv65weYz17OyNJy4NWXHI6Hx6vipAgMB\nAAGjUzBRMB0GA1UdDgQWBBThBPWcKe02bA8XdMS9f78k84xwSTAfBgNVHSMEGDAW\ngBThBPWcKe02bA8XdMS9f78k84xwSTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3\nDQEBCwUAA4IBAQAQz72NHkXgBAd6WkAvfFAYCrdgrwJtHF0UrpslbLm0VroWkQzo\nn/0JFo2IlGvkXc4KHOmorDJu/sNxUBajN3t8Gx42pct78suiUvoHKqs8rUFWcLbf\nkl7zsU7jQNY4Owa4x9hmy8XP6HSplHuI7pu4MfhPZkO2dB05DXSVZL+JMLO1lhtL\nwji5ugwiTEn4Qs9p9lkvbppgBI6GhQaihi+6ApDU30mn6lIC/rQ8EHRyxhCCMXQn\nz3NbTomt2tQAaMUCoDeLyI5N43ZMSNMPIv01xTEr7B3JxhQSNtfLdNczN5WF9x3y\n7nFPQq53riEyK2Wlvpfz9Gpz/MVdbU3XXi69\n-----END CERTIFICATE-----"+'\n')
+              subprocess.run(['openssl','cms','-encrypt','-binary','-aes-256-gcm','-in',str(p/'candidate.mp4'),'-outform','DER','-out',str(pathlib.Path(os.environ['RUNNER_TEMP'])/'sky-review.cms'),str(cert)],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-sky-review
+          path: ${{ runner.temp }}/sky-review.cms
+          retention-days: 1
+          if-no-files-found: error
