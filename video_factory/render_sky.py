@@ -1,10 +1,12 @@
 """Original sky-scattering diagrams; reuse the pilot's illustration and video settings."""
 import json, math, random, subprocess, sys
 from pathlib import Path
+from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 from render import astro, F
 W,H=540,960
 scenes=json.loads(Path(__file__).with_name("sky_short.json").read_text(encoding="utf-8"))["scenes"]
+@lru_cache(maxsize=32)
 def font(n): return ImageFont.truetype(F,n)
 def centered(d,y,s,n,color,limit=470):
     while font(n).getlength(s)>limit and n>18: n-=1
@@ -20,10 +22,15 @@ def arrow(d,a,b,col,width=4):
     d.line((*a,*b),fill=col,width=width)
     theta=math.atan2(b[1]-a[1],b[0]-a[0])
     d.polygon([b,(b[0]-13*math.cos(theta-.5),b[1]-13*math.sin(theta-.5)),(b[0]-13*math.cos(theta+.5),b[1]-13*math.sin(theta+.5))],fill=col)
-def frame(i,t):
-    s=scenes[i]; earth=i in (1,2); im=Image.new("RGB",(W,H),"#0b122c");d=ImageDraw.Draw(im)
+@lru_cache(maxsize=2)
+def background(earth):
+    im=Image.new("RGB",(W,H),"#0b122c");d=ImageDraw.Draw(im)
     top,bot=((32,83,151),(139,205,245)) if earth else ((8,12,28),(15,22,42))
     for y in range(H):d.line((0,y,W,y),fill=tuple(int(a+(b-a)*y/H) for a,b in zip(top,bot)))
+    return im
+
+def frame(i,t):
+    s=scenes[i]; earth=i in (1,2); im=background(earth).copy();d=ImageDraw.Draw(im)
     d.rounded_rectangle((28,38,512,88),24,fill="#243756");centered(d,63,"THE QUIET AXIOM  /  02",23,"#e1efff")
     centered(d,136,s["heading"],35,"white");centered(d,196,s["highlight"],47,"#ffe1a0")
     if i in (0,3,4,5):
