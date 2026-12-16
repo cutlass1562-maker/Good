@@ -1,0 +1,53 @@
+{
+  "topic": "달에서는 왜 낮에도 하늘이 검을까?",
+  "sources": [
+    {
+      "organization": "NASA",
+      "url": "https://science.nasa.gov/solar-system/moon/phenomena-nasa-astronauts-will-encounter-at-moons-south-pole/"
+    },
+    {
+      "organization": "Royal Observatory Greenwich",
+      "url": "https://www.rmg.co.uk/stories/space-astronomy/why-sky-blue"
+    }
+  ],
+  "review_date": "2026-12-16",
+  "scenes": [
+    {
+      "seconds": 6,
+      "heading": "달의 낮은",
+      "highlight": "왜 하늘이 검을까?",
+      "text": "달에서는 태양이 떠 있어도 하늘이 검게 보여요."
+    },
+    {
+      "seconds": 7,
+      "heading": "지구의 하늘",
+      "highlight": "푸른빛",
+      "text": "지구에서는 햇빛이 공기 분자와 만나 여러 방향으로 흩어져요."
+    },
+    {
+      "seconds": 8,
+      "heading": "빛의 산란",
+      "highlight": "파란빛이 더 잘 흩어져요",
+      "text": "여러 색의 빛 중 파란빛이 더 잘 흩어져 하늘이 파랗게 보이는 거예요."
+    },
+    {
+      "seconds": 7,
+      "heading": "달의 하늘",
+      "highlight": "대기가 거의 없어요",
+      "text": "하지만 달에는 대기가 거의 없어 햇빛이 거의 흩어지지 않아요."
+    },
+    {
+      "seconds": 7,
+      "heading": "낮에도 검은 하늘",
+      "highlight": "밝은 표면 · 검은 하늘",
+      "text": "그래서 햇빛을 받는 땅은 밝아도 하늘은 검게 보여요."
+    },
+    {
+      "seconds": 5,
+      "heading": "오늘의 과학",
+      "highlight": "하늘의 색은 대기 덕분!",
+      "text": "하늘의 색을 바꾸는 건 바로 빛과 대기랍니다."
+    }
+  ],
+  "publication_enabled": false
+}
