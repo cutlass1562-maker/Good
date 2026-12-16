@@ -37,7 +37,7 @@ def frame(i,t):
         if i==3:
             for k in range(3): arrow(d,(367-30*k,381),(210-50*k,595),"#ffe5ab",4)
             centered(d,525,"빛이 거의 흩어지지 않아요",25,"white")
-        astro(d,240,714)
+        astro(d,240,560)
         if i==4:
             d.ellipse((54,708,207,727),fill="#606477")
     else:
@@ -46,18 +46,18 @@ def frame(i,t):
         for k in range(3):arrow(d,(160,326+21*k),(275,449+5*k),"#fff0bd",4)
         r=random.Random(8)
         for k in range(22):
-            x,y=r.randrange(175,465),r.randrange(405,690);d.ellipse((x-4,y-4,x+4,y+4),fill="#bdd7ed")
+            x,y=r.randrange(175,465),r.randrange(405,535);d.ellipse((x-4,y-4,x+4,y+4),fill="#bdd7ed")
         d.ellipse((262,437,290,465),fill="#f2f7ff")
         for k in range(7):
             a=k*2*math.pi/7+.35;length=83+18*math.sin(t*3+k)
             arrow(d,(276,451),(276+length*math.cos(a),451+length*math.sin(a)),"#74caff",5)
         if i==2:arrow(d,(291,461),(445,520),"#ff9479",4)
-        centered(d,664,"공기 분자와 빛의 산란",27,"white")
-        centered(d,704,"원리를 단순화한 그림",20,"#d5e8ff")
-    d.rounded_rectangle((26,795,514,918),25,fill="#17213c")
-    lines=wrap(s["text"],27); assert len(lines)<=3
-    for k,line in enumerate(lines):centered(d,856+(k-(len(lines)-1)/2)*33,line,27,"white",440)
-    centered(d,940,"NASA · Royal Observatory  |  개념 그림",19,"white")
+        centered(d,550,"공기 분자와 빛의 산란",27,"white")
+        centered(d,580,"원리를 단순화한 그림",20,"#d5e8ff")
+    d.rounded_rectangle((26,610,450,735),25,fill="#17213c")
+    lines=wrap(s["text"],25,390); assert len(lines)<=3
+    for k,line in enumerate(lines):d.text((238,672+(k-(len(lines)-1)/2)*31),line,font=font(25),fill="white",anchor="mm")
+    d.text((238,755),"NASA · Royal Observatory | 개념 그림",font=font(17),fill="white",anchor="mm")
     return im
 def render_sky(out):
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-vf","scale=1080:1920:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","20","-threads","4","-pix_fmt","yuv420p","-movflags","+faststart",str(out)],stdin=subprocess.PIPE)
