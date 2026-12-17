@@ -68,11 +68,21 @@ def frame(i,t):
     return im
 def render_sky(out):
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-vf","scale=1080:1920:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","20","-threads","4","-pix_fmt","yuv420p","-movflags","+faststart",str(out)],stdin=subprocess.PIPE)
-    for i,s in enumerate(scenes):
-        # Only Earth scattering scenes depend on time; reuse exact RGB bytes elsewhere.
-        static = frame(i,0).tobytes() if i not in (1,2) else None
-        for f in range(s["seconds"]*30):
-            p.stdin.write(static if static is not None else frame(i,f/30).tobytes())
-    p.stdin.close()
-    if p.wait():raise RuntimeError("render failed")
+    try:
+        for i,s in enumerate(scenes):
+            # Only Earth scattering scenes depend on time; reuse exact RGB bytes elsewhere.
+            static = frame(i,0).tobytes() if i not in (1,2) else None
+            for f in range(s["seconds"]*30):
+                p.stdin.write(static if static is not None else frame(i,f/30).tobytes())
+        p.stdin.close()
+        if p.wait():raise RuntimeError("render failed")
+    except BaseException:
+        if p.poll() is None:
+            p.kill()
+        try:
+            p.stdin.close()
+        except OSError:
+            pass
+        p.wait()
+        raise
 if __name__=="__main__":render_sky(sys.argv[1])
