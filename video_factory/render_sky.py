@@ -1,5 +1,5 @@
 """Original sky-scattering diagrams; reuse the pilot's illustration and video settings."""
-import json, math, random, subprocess, sys
+import json, math, random, subprocess, sys, tempfile, os
 from pathlib import Path
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
@@ -31,7 +31,7 @@ def background(earth):
 
 def frame(i,t):
     s=scenes[i]; earth=i in (1,2); im=background(earth).copy();d=ImageDraw.Draw(im)
-    d.rounded_rectangle((28,38,512,88),24,fill="#243756");centered(d,63,"THE QUIET AXIOM  /  02",23,"#e1efff")
+    d.rounded_rectangle((28,38,512,88),24,fill="#243756");centered(d,63,"귀여운 우주과학  /  02",23,"#e1efff")
     centered(d,136,s["heading"],35,"white");centered(d,196,s["highlight"],47,"#ffe1a0")
     if i in (0,3,4,5):
         d.ellipse((353,280,443,370),fill="#fff0b1")
@@ -67,6 +67,13 @@ def frame(i,t):
     d.text((238,755),"NASA · Royal Observatory | 개념 그림",font=font(17),fill="white",anchor="mm")
     return im
 def render_sky(out):
+    out = Path(out)
+    with tempfile.TemporaryDirectory(prefix=".sky-render-", dir=out.parent) as work:
+        candidate = Path(work) / "candidate.mp4"
+        _render_sky(candidate)
+        os.replace(candidate, out)
+
+def _render_sky(out):
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-vf","scale=1080:1920:flags=bilinear","-c:v","libx264","-preset","ultrafast","-crf","20","-threads","4","-pix_fmt","yuv420p","-movflags","+faststart",str(out)],stdin=subprocess.PIPE)
     try:
         for i,s in enumerate(scenes):
