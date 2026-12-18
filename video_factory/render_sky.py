@@ -62,8 +62,11 @@ def frame(i,t):
         centered(d,550,"공기 분자와 빛의 산란",27,"white")
         centered(d,580,"원리를 단순화한 그림",20,"#d5e8ff")
     d.rounded_rectangle((26,610,450,735),25,fill="#17213c")
-    lines=wrap(s["text"],25,390); assert len(lines)<=3
-    for k,line in enumerate(lines):d.text((238,672+(k-(len(lines)-1)/2)*31),line,font=font(25),fill="white",anchor="mm")
+    for size in range(25,17,-1):
+        lines=wrap(s["text"],size,390)
+        if len(lines)<=3 and all(font(size).getlength(line)<=390 for line in lines): break
+    else: raise ValueError("Caption exceeds safe area in scene %d" % (i+1))
+    for k,line in enumerate(lines):d.text((238,672+(k-(len(lines)-1)/2)*31),line,font=font(size),fill="white",anchor="mm")
     d.text((238,755),"NASA · Royal Observatory | 개념 그림",font=font(17),fill="white",anchor="mm")
     return im
 def render_sky(out):
