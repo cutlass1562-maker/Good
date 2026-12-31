@@ -8,6 +8,9 @@ def main():
     p=argparse.ArgumentParser()
     for key in ('video','srt','model','output'):p.add_argument('--'+key,required=True,type=Path)
     a=p.parse_args()
+    from factory_pipeline import private_root
+    parent=private_root(Path(a.output).parent)
+    if not parent.is_dir() or parent.stat().st_mode & 0o077:raise PermissionError("Owner-only output parent required")
     if a.output.exists():raise FileExistsError(a.output)
     lock_network()
     import numpy as np, onnxruntime
@@ -34,3 +37,4 @@ def main():
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print('Exact',result['exact_asr_count'],'/',result['cue_count'],flush=True)
 if __name__=='__main__':main()
+
