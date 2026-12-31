@@ -105,9 +105,13 @@ if __name__=='__main__':
     for name in ('video','srt','voices','output'):p.add_argument('--'+name,required=True)
     p.add_argument('--asr-model')
     a=p.parse_args()
+    from factory_pipeline import private_root
+    parent=private_root(Path(a.output).parent)
+    if not parent.is_dir() or parent.stat().st_mode & 0o077:raise PermissionError("Owner-only output parent required")
     if a.asr_model:
         from offline_guard import lock_network
         lock_network()
         import onnxruntime
         onnxruntime.disable_telemetry_events()
     r=build(**vars(a));print(json.dumps({k:v for k,v in r.items() if k!='cues'},ensure_ascii=False))
+
